@@ -9,10 +9,12 @@ const dist = join(root, 'dist')
 const { render, ROUTES: routes, BASE, BRAND } = await import(join(root, 'dist-ssr/entry-server.js'))
 
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
-const today = new Date().toISOString().slice(0, 10)
+// No <lastmod>: stamping every URL with the build date is untrue and makes Google ignore it.
 const urls = []
 
 for (const r of routes) {
+  // Drop the brand suffix when it pushes the title past what Google shows.
+  if (r.title.length > 60) r.title = r.title.replace(/ \| (MogLord|SwasthX|KismatUnlock)$/, '')
   const html = render(r.path)
   const page = template
     .replace(/<title>.*?<\/title>/, `<title>${r.title}</title>`)
@@ -38,7 +40,7 @@ for (const r of routes) {
 }
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-  .map((u) => `  <url><loc>${BASE}${u === '/' ? '/' : u}</loc><lastmod>${today}</lastmod></url>`)
+  .map((u) => `  <url><loc>${BASE}${u === '/' ? '/' : u}</loc></url>`)
   .join('\n')}\n</urlset>\n`
 writeFileSync(join(dist, 'sitemap.xml'), sitemap)
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`)

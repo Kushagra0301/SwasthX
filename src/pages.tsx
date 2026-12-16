@@ -1,3 +1,4 @@
+import { relatedTo } from './related'
 import type { Lang } from './App'
 import { SX_TOOLS, type SxTool } from './content-tools'
 import { AdSlot } from './AdSlot'
@@ -88,7 +89,7 @@ export function Home({ lang, go }: { lang: Lang; go: (p: string) => void }) {
       {(['gut', 'hair', 'deficiency'] as const).map((c) => (
         <section key={c}>
           <h2 className="section-title">{h(lang) ? CLUSTER_META[c].hi : CLUSTER_META[c].en} <a href={`/${c}`} style={{ fontSize: '0.95rem' }}>{h(lang) ? 'सभी लेख →' : 'All articles →'}</a></h2>
-          <div className="three-col">{SX_ARTICLES.filter((a) => a.cluster === c).slice(0, 3).map(storyCard(lang))}</div>
+          <div className="three-col">{SX_ARTICLES.filter((a) => a.cluster === c).slice(-3).reverse().map(storyCard(lang))}</div>
         </section>
       ))}
     </main>
@@ -163,7 +164,7 @@ export function ClusterHub({ lang, cluster }: { lang: Lang; cluster: string }) {
 }
 
 export function ArticlePage({ lang, article }: { lang: Lang; article: SxArticle }) {
-  const related = SX_ARTICLES.filter((a) => a.cluster === article.cluster && a.slug !== article.slug).slice(0, 3)
+  const related = relatedTo(SX_ARTICLES.filter((a) => a.cluster === article.cluster), article)
   return (
     <main className="wrap article">
       <h1>{article.titleHi}</h1>
@@ -235,7 +236,9 @@ const LEGAL: Record<string, { hi: { title: string; body: string[] }; en: { title
       title: 'Privacy Policy',
       body: [
         'SwasthX के सभी tools आपके ब्राउज़र में चलते हैं। आप जो भी जानकारी भरते हैं — वज़न, लक्षण, report की values — वह कहीं भेजी या रखी नहीं जाती।',
-        'हम page visits की गिनती के लिए सामान्य analytics और विज्ञापनों के लिए Google AdSense का उपयोग करते हैं। AdSense cookies का उपयोग कर सकता है; इसे आप Google की ad settings से नियंत्रित कर सकते हैं।',
+        'हम Google Analytics का उपयोग करते हैं, जिससे पता चलता है कि कौन से पेज पढ़े गए और पाठक किस तरह के device या इलाके से आए। इसके लिए Google cookies का उपयोग करता है।',
+        'विज्ञापनों के लिए Google AdSense का उपयोग होता है। Google समेत तीसरे पक्ष के विज्ञापनदाता cookies के आधार पर, इस site या दूसरी sites पर आपकी पिछली visits के अनुसार विज्ञापन दिखा सकते हैं। Personalised विज्ञापन adssettings.google.com पर बंद किए जा सकते हैं। Google इस जानकारी का उपयोग कैसे करता है, यह policies.google.com/technologies/partner-sites पर लिखा है।',
+        'कुछ पेजों पर Amazon.in के affiliate links हैं। उन पर click करने पर Amazon अपनी cookie रख सकता है, और खरीद होने पर हमें commission मिल सकता है।',
         'हम कोई personal data नहीं बेचते।',
       ],
     },
@@ -243,7 +246,9 @@ const LEGAL: Record<string, { hi: { title: string; body: string[] }; en: { title
       title: 'Privacy Policy',
       body: [
         'Every SwasthX tool runs in your browser. Anything you enter — weight, symptoms, report values — is never sent to or stored by us.',
-        'We use basic analytics to count visits and Google AdSense for advertising. AdSense may use cookies, which you can control in Google’s ad settings.',
+        'We use Google Analytics to see which pages are read and what kind of device or region readers come from. Google uses cookies for this.',
+        'We use Google AdSense for advertising. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this site or other sites. You can turn off personalised ads at adssettings.google.com. Google explains how it uses this data at policies.google.com/technologies/partner-sites.',
+        'Some pages carry Amazon.in affiliate links. Amazon may set its own cookie when you click one, and we may earn a commission if you buy.',
         'We do not sell personal data.',
       ],
     },
